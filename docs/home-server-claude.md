@@ -61,6 +61,9 @@ claude remote-control --name "Physical-AI (홈서버)"
 - `Ctrl+B` 다음 `D`로 tmux에서 빠져나와요. 다시 보려면 `tmux attach -t claude`.
 - 접속: PC나 휴대폰에서 https://claude.ai/code 세션 목록에 "Physical-AI (홈서버)"가 보여요. 서버 화면에서 스페이스바를 누르면 QR 코드도 나와요.
 
+- claude.ai 프로젝트(PAI)에서도 서버가 "junho-notebook (Physical-AI)"로 보여요. 프로젝트 채팅에서 "홈서버에서 해줘"라고 하면 이 폴더에서 작업을 열 수 있고, 처음 한 번 승인 카드가 떠요.
+- 스폰 모드는 `same-dir`(기본)로 골랐어요. 세션들이 같은 폴더를 써요. 바꾸려면 `--spawn=worktree`.
+
 ## 5. 알아둘 점
 
 - 서버 프로세스가 꺼져 있으면 원격으로 붙을 수 없어요. 재부팅 후에는 4번을 다시 해요.
