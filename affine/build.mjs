@@ -20,7 +20,7 @@ const L = (k, label) => `[${label ?? TITLE[k]}](LinkedPage:${ids[k]})`;
 
 // ---------- page catalogue ----------
 const TITLE = {
-  home: "🏠 홈 (여기서 시작)", board: "주간 진행 보드",
+  home: "홈", board: "주간 진행 보드",
   s0: "0단계. Python과 터미널 (1~2주)", s1: "1단계. 로봇과 로봇 학습 큰 그림 (3~4주)", s2: "2단계. SO-101 실물 모방학습 (5~8주)",
   s3: "3단계. 시뮬레이션과 강화학습 (9~12주)", s4: "4단계. Sim-to-Sim 전이 (13~16주)", s5: "5단계 (선택). Sim-to-Real",
   c1: "좌표계와 변환 행렬", c2: "순기구학과 역기구학", c3: "제어 주기와 PD 제어 (stiffness, damping)", c4: "정책, 관측, 행동",
@@ -35,9 +35,7 @@ const TITLE = {
 const FOLDER = { home: F.road, board: F.road, s0: F.road, s1: F.road, s2: F.road, s3: F.road, s4: F.road, s5: F.road, d1: F.daily };
 for (let i = 1; i <= 11; i++) FOLDER["c" + i] = F.concept;
 for (let i = 0; i <= 6; i++) FOLDER["p" + i] = F.lab;
-const ICON = { home: "🏠", board: "📊", s0: "🐍", s1: "🦾", s2: "🤖", s3: "🎮", s4: "🔁", s5: "🌏", roadmap: "🗺️", template: "📝", dailyGuide: "📅", conceptList: "💡", labList: "🧪", portfolio: "💼", d1: "📅" };
-for (let i = 1; i <= 11; i++) ICON["c" + i] = "💡";
-for (let i = 0; i <= 6; i++) ICON["p" + i] = "🧪";
+const ICON = {};
 const TAGS = { s0: ["단계0"], s1: ["단계1"], s2: ["단계2"], s3: ["단계3"], s4: ["단계4"], s5: ["단계5"], d1: ["데일리"],
   c1: ["개념", "단계1"], c2: ["개념", "단계1"], c3: ["개념", "단계1"], c4: ["개념", "단계2"], c5: ["개념", "단계2"], c6: ["개념", "단계2"],
   c7: ["개념", "단계3"], c8: ["개념", "단계3"], c9: ["개념", "단계4"], c10: ["개념", "단계4"], c11: ["개념", "단계4"],
@@ -67,7 +65,7 @@ const LINK = {
   gym: "[Gymnasium 문서](https://gymnasium.farama.org/)", sb3: "[Stable-Baselines3 문서](https://stable-baselines3.readthedocs.io/)",
   mj: "[MuJoCo 문서](https://mujoco.readthedocs.io/)",
 };
-const nav = (stageKey) => `${L("home", "🏠 홈")} · ${L("roadmap", "로드맵 요약")} · ${L("board", "주간 진행 보드")}${stageKey ? " · " + L(stageKey) : ""}`;
+const nav = (stageKey) => `${L("home", "홈")} · ${L("roadmap", "로드맵 요약")} · ${L("board", "주간 진행 보드")}${stageKey ? " · " + L(stageKey) : ""}`;
 
 // weeks: [week, stage, start, end, focus, todos[]]
 const WEEKS = [

@@ -51,26 +51,35 @@ mongo 로그를 보면 **2026-11-20쯤부터 정리하기 전까지 디스크가
   ssh junho_server 'cd ~/affine && docker compose pull && docker compose up -d'
   ```
 
-### 포트폴리오 (홈 서버 사본)
+### junoeasy.site 전체 (포트폴리오 + 데모, Oracle에서 이전)
 
-- 주소: https://portfolio.junoeasy.site
-- Oracle 서버의 `/var/www/junho-portfolio`(Vue + Vite 빌드 결과물, 약 200MB)를 그대로 복사해서 `~/portfolio/site`에 뒀어요. 백엔드가 없는 정적 사이트예요.
-- AFFiNE과 같은 Caddy 컨테이너가 서빙해요.
-  - `~/affine/compose.yml`의 caddy에 `../portfolio/site:/srv/portfolio:ro` 볼륨을 추가했어요.
-  - `~/affine/Caddyfile`에 `portfolio.junoeasy.site` 블록을 추가했어요. 정적 파일을 서빙하고, 없는 경로는 `index.html`로 넘겨요(SPA). `/assets/*`는 30일 캐시해요.
+Oracle의 nginx `junho-portfolio` 설정에 있던 사이트를 모두 홈 서버로 옮겼어요. Oracle 쪽은 읽기만 했고 아무것도 멈추거나 바꾸지 않았어요.
+
+- 주소: `junoeasy.site`, `www.junoeasy.site`, `portfolio.junoeasy.site` (세 개 모두 같은 사이트)
+- 위치: `~/sites`
+  - `www/portfolio`: 포트폴리오 (Vue + Vite 빌드 결과물, Oracle `/var/www/junho-portfolio` 복사본)
+  - `www/zerojuice`, `www/itda`: 데모 프론트 (Oracle `/var/www/zerojuice`, `/var/www/itda` 복사본)
+  - `itda-be/`: ITDA 백엔드(FastAPI) + MongoDB 7. Oracle `~/junho/ITDA/BE`를 복사해서 x86용으로 다시 빌드했어요. `compose.yml`이 홈 서버용이고, 원본은 `docker-compose.oracle.yml`로 남겨뒀어요. 비밀값은 `.env`에 있어요. Mongo 데이터는 `data/mongo`.
+  - `zerojuice/`: zerojuice 백엔드(Spring Boot jar) + MySQL 8.4 + Redis 7 + Mosquitto. jar는 Oracle 컨테이너에서 꺼낸 `app/app.jar`를 `eclipse-temurin:21-jre`로 돌려요. 비밀값은 `.env`(권한 600), 데이터는 `data/`.
+- Caddy(`~/affine`)가 모두 서빙해요.
+  - `compose.yml`: caddy에 `../sites/www:/srv/www:ro` 볼륨과 외부 Docker 네트워크 `web`을 추가했어요. 두 백엔드도 `web` 네트워크에 붙어 있어서 Caddy가 컨테이너 이름으로 찾아가요.
+  - `Caddyfile` 경로 규칙 (Oracle nginx와 같게 맞춤): `/api/v1/*` → `zerojuice-be:8081`(SSE 포함), `/api/*`, `/ws/*` → `itda-be:8000`, `/zerojuice/*`, `/itda/*` → 각 데모(SPA), 나머지 → 포트폴리오(SPA).
   - 바꾸기 전 파일은 `Caddyfile.bak-20261212`, `compose.yml.bak-20261212`로 남겨뒀어요.
-- `/zerojuice`, `/itda` 데모와 `/api`, `/ws`는 Oracle의 백엔드 컨테이너가 필요해서 옮기지 않았어요. 포트폴리오의 데모 링크는 `https://junoeasy.site/...` 절대 주소라 계속 Oracle로 연결돼요.
-- Oracle 쪽 포트폴리오(`junoeasy.site`)는 그대로예요. 내용을 고치면 두 곳 다 갱신해야 해요. Oracle 사본을 홈 서버로 다시 복사하는 명령어:
+- 데이터 이전 (2026-12-12)
+  - zerojuice MySQL: `mysqldump`로 옮겼어요 (`parking_slots` 6건, 나머지 테이블은 비어 있음).
+  - ITDA Mongo: Oracle의 mongo 컨테이너는 **2026-11-20에 디스크가 꽉 차서 죽은 상태**였어요(`docker ps`에는 Up으로 잘못 보임). 그래서 덤프 대신 멈춰 있는 데이터 파일(`be_mongo_data` 볼륨)을 그대로 복사했고, 홈 서버에서 정상으로 열렸어요 (`itda` DB: projects 3, users 5, project_autosaves 3).
+- 옮기지 않은 것: Oracle의 MQTT 외부 포트(1883)와 MySQL 외부 포트(socat 8306). 최근 72시간 동안 외부 접속이 없었고, 공유기에서도 열지 않았어요. 실제 기기를 붙이려면 포트포워딩이 필요해요.
+- 자주 쓰는 명령어:
   ```bash
-  ssh junho_oracle 'tar -C /var/www/junho-portfolio -cf - .' | ssh junho_server 'rm -rf ~/portfolio/site && mkdir -p ~/portfolio/site && tar -C ~/portfolio/site -xf -'
+  ssh junho_server 'cd ~/sites/zerojuice && docker compose ps; cd ~/sites/itda-be && docker compose ps'
   ```
-  Caddy는 파일을 바로 읽으니 재시작할 필요 없어요.
+  정적 파일은 `~/sites/www/...`에 덮어쓰면 바로 반영돼요. Caddy를 재시작할 필요 없어요.
 
 ### 네트워크 / DNS
 
 - 공유기 포트포워딩: TCP 80, 443, 8080 → <HOME_LAN_IP>
-- 가비아 DNS: `affine.junoeasy.site`, `portfolio.junoeasy.site` A 레코드 → `<HOME_PUBLIC_IP>`
-- 루트(`@`) A 레코드는 Oracle(`<ORACLE_IP>`)을 그대로 가리켜요. `junoeasy.site` 포트폴리오와 데모가 여기에 의존하니 지우면 안 돼요.
+- 가비아 DNS: `affine`, `portfolio`, `@`(루트), `www` A 레코드 → `<HOME_PUBLIC_IP>`
+- `@`를 바꾸기 전 Oracle의 `junoeasy.site` 인증서는 이미 만료된 상태였어요 (2026-12-12 확인). Oracle nginx는 그대로 남아 있어요.
 - `junoeasy.dev`는 등록되지 않은 도메인이라, 대신 이미 가지고 있는 `junoeasy.site`를 썼어요.
 
 ## 3. 데스크톱 앱 (이 PC, junho-MS-7D77)
@@ -88,6 +97,8 @@ mongo 로그를 보면 **2026-11-20쯤부터 정리하기 전까지 디스크가
 - [ ] Chrome의 AFFiNE 웹앱 완전히 삭제하기: `chrome://apps`에서 AFFiNE 아이콘을 우클릭하고 Chrome에서 삭제
 - [ ] 데스크톱 앱에서 서버 `https://affine.junoeasy.site`를 추가하고 로그인하기
 - [ ] Oracle 서버의 `s14p31s101` 서비스에서 11-20 이후 데이터가 빠진 게 없는지 확인하기
+- [x] 가비아에서 `@`와 `www` A 레코드를 `<HOME_PUBLIC_IP>`로 바꾸기 (2026-12-12 완료, Let's Encrypt 인증서 발급됨)
+- [ ] (선택) 전환이 끝나고 문제없으면 Oracle의 zerojuice, ITDA 컨테이너 정리하기
 - [ ] 집 공인 IP가 바뀌면 가비아의 A 레코드를 새 IP로 고치기 (필요하면 DDNS 설정)
 - [ ] (선택) 포트포워딩해둔 8080은 지금 쓰는 곳이 없으니, 필요 없으면 닫기
 - [ ] (선택) `~/affine/data` 정기 백업 설정하기
