@@ -28,7 +28,7 @@
 
 - **홈 서버** (`ssh junho_server`, Ubuntu 24.04, GUI 없음): Docker + Caddy로 AFFiNE(`affine.junoeasy.site`)과 `junoeasy.site` 전체(포트폴리오, 데모, 백엔드)를 서빙해요. 이 저장소 작업 폴더는 `~/Physical-AI`예요.
 - **Oracle 서버** (`ssh junho_oracle`): 예전에 `junoeasy.site`를 서빙하던 곳이에요. 2026-12-12에 홈 서버로 옮겼고, 컨테이너는 아직 남아 있어요.
-- 자세한 내용: [docs/server-setup.md](docs/server-setup.md)
+- 자세한 내용: [docs/server-setup.md](docs/server-setup.md), 서버에서 Claude 쓰기: [docs/home-server-claude.md](docs/home-server-claude.md)
 
 ## 폴더 구조
 
