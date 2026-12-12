@@ -1,0 +1,37 @@
+# 비밀 정보
+.env
+.env.*
+*.key
+*.pem
+id_*
+config.json.local
+secrets/
+
+# 큰 파일 / 데이터 / 모델
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.mp4
+*.zip
+*.tar
+*.tar.gz
+data/
+datasets/
+outputs/
+checkpoints/
+wandb/
+runs/
+
+# 파이썬 / 노드 / 기타
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+node_modules/
+.DS_Store
+
+# 공개 저장소에 올리지 않는 개인 메모 (IP 등)
+docs/private/
